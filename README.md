@@ -1,279 +1,388 @@
-# 🔐 Secure Chat - E2E Encrypted Messaging App
+# 🔐 Secure Chat - E2E Encrypted Messaging Platform
 
-A world-class secure chat and calling application with end-to-end encryption, inspired by Telegram and Signal.
+A world-class secure chat and calling platform with end-to-end encryption, inspired by Telegram and Signal.
 
-## ✨ Features
+## 📱 Platforms
 
-### 🔒 Security Features
-- **End-to-End Encryption (E2E)**: All messages are encrypted using libsodium (NaCl) with public-key cryptography
+### iOS Native App (Swift + SwiftUI)
+Native iPhone app with full E2E encryption
+- **Location**: `/ios` directory
+- **Details**: See [iOS README](ios/README.md)
+- **Requirements**: iOS 16+, Xcode 15+
+
+### Web App (React + Remix)
+Web-based chat application
+- **Location**: `/app` directory
+- **Tech**: React 18, Remix, TypeScript, Tailwind CSS
+
+## ✨ Key Features
+
+### 🔒 World-Class Security
+- **End-to-End Encryption**: 
+  - iOS: CryptoKit with Curve25519 + AES-GCM
+  - Web: libsodium (NaCl) with public-key cryptography
 - **Secret Chats**: Self-destructing messages with screenshot protection
-- **Secure Authentication**: JWT-based auth with bcrypt password hashing
-- **Private Keys**: Client-side key storage for maximum security
-- **Session Management**: Secure token-based sessions with automatic cleanup
+- **Secure Storage**: 
+  - iOS: Keychain Services
+  - Web: LocalStorage with encryption
+- **JWT Authentication**: Secure token-based sessions
+- **Session Management**: Auto-cleanup and device tracking
 
 ### 💬 Chat Features
 - **Individual Chats**: One-on-one encrypted conversations
-- **Group Chats**: Coming soon - Multi-user encrypted chats
-- **Real-time Messaging**: Instant message delivery via WebSocket
+- **Group Chats**: Multi-user encrypted chats (coming soon)
+- **Real-time Messaging**: Instant delivery via WebSocket
 - **Typing Indicators**: See when someone is typing
 - **Online Status**: Real-time user presence
 - **Message History**: Encrypted message storage
-- **Read Receipts**: Track message delivery status
+- **Read Receipts**: Message delivery confirmation
+- **User Search**: Find and connect with users
 
 ### 📞 Calling Features (Coming Soon)
-- **Voice Calls**: E2E encrypted audio calls via WebRTC
+- **Voice Calls**: E2E encrypted audio via WebRTC + CallKit
 - **Video Calls**: Encrypted video conferencing
 - **Screen Sharing**: Secure screen sharing
 
-### 🎨 UI/UX
-- **Modern Design**: Dark theme inspired by Telegram and Signal
-- **Responsive**: Works on desktop and mobile
-- **Real-time Updates**: Live chat updates without refresh
-- **Smooth Animations**: Beautiful message animations
-- **User-friendly**: Intuitive interface
+### 🎨 Beautiful UI/UX
+- **iOS**: Native SwiftUI with dark theme
+- **Web**: Modern dark theme inspired by Telegram
+- **Responsive**: Optimized for all screen sizes
+- **Smooth Animations**: Beautiful transitions and effects
+- **Intuitive**: Easy to use interface
 
 ## 🛠️ Tech Stack
 
-### Frontend
-- **React 18** - UI library
-- **Remix** - Full-stack web framework
-- **TypeScript** - Type safety
-- **Tailwind CSS** - Styling
-- **Socket.io Client** - Real-time communication
+### iOS App
+- **UI**: SwiftUI
+- **Encryption**: CryptoKit (Curve25519, AES-GCM)
+- **Storage**: iOS Keychain
+- **Networking**: URLSession + WebSocket
+- **Architecture**: MVVM with Combine
 
 ### Backend
-- **Node.js** - Runtime
-- **Remix** - Server-side framework
-- **Prisma** - Database ORM
-- **PostgreSQL** - Database
-- **Socket.io** - WebSocket server
-- **JWT** - Authentication
-- **bcryptjs** - Password hashing
-- **libsodium** - Encryption library
+- **Runtime**: Node.js 18+
+- **Framework**: Remix (Full-stack)
+- **Database**: PostgreSQL with Prisma ORM
+- **Real-time**: Socket.io (WebSocket)
+- **Auth**: JWT + bcrypt
+- **Encryption**: libsodium
 
-## 📦 Installation
+### Web Frontend
+- **Framework**: React 18 + Remix
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS
+- **Real-time**: Socket.io Client
 
-### Prerequisites
-- Node.js 18+
-- PostgreSQL database
-- npm or yarn
+## 📦 Quick Start
 
-### Setup
+### iOS App
 
-1. **Clone the repository**
+1. **Prerequisites**
+   - Xcode 15+
+   - iOS 16+ device/simulator
+   - Running backend server
+
+2. **Open Project**
    ```bash
-   git clone <repository-url>
-   cd PUFF-PUFF-PASS
+   cd ios
+   open SecureChat.xcodeproj
    ```
 
-2. **Install dependencies**
+3. **Configure**
+   - Update server URLs in `APIService.swift` and `WebSocketService.swift`
+   - Select target device/simulator
+   - Press `Cmd + R` to run
+
+For detailed iOS setup, see [iOS README](ios/README.md)
+
+### Backend Server
+
+1. **Install Dependencies**
    ```bash
    npm install
    ```
 
-3. **Set up database**
-   - Create a PostgreSQL database
-   - Copy `.env.example` to `.env`
-   - Update `DATABASE_URL` with your database credentials
-
+2. **Configure Environment**
    ```bash
    cp .env.example .env
-   # Edit .env with your database URL
+   # Edit .env with your database URL and secrets
    ```
 
-4. **Generate Prisma client and push schema**
+3. **Setup Database**
    ```bash
    npm run db:push
    ```
 
-5. **Start the development server**
+4. **Start Services**
    ```bash
+   # Terminal 1: Web/API server
    npm run dev
-   ```
 
-6. **In a separate terminal, start the WebSocket server**
-   ```bash
+   # Terminal 2: WebSocket server
    node websocket-server.js
    ```
 
-The app will be available at `http://localhost:3000`
+## 🏗️ Project Structure
 
-## 🔧 Environment Variables
-
-Create a `.env` file with the following variables:
-
-```env
-# Database
-DATABASE_URL="postgresql://user:password@localhost:5432/secure_chat"
-
-# JWT Secret (use a strong random string)
-JWT_SECRET="your-super-secret-jwt-key-change-this-in-production-min-32-chars"
-
-# Session Secret (use a strong random string)
-SESSION_SECRET="your-super-secret-session-key-change-this-in-production-min-32-chars"
-
-# Application
-NODE_ENV="development"
-PORT=3000
-
-# WebSocket
-WEBSOCKET_PORT=3001
-
-# WebRTC (for calls)
-STUN_SERVER="stun:stun.l.google.com:19302"
 ```
-
-## 🚀 Usage
-
-### Creating an Account
-1. Navigate to the signup page
-2. Enter username, email, and password
-3. Click "Sign Up"
-4. **IMPORTANT**: Your private encryption key will be generated and stored locally. Make sure to backup this key!
-
-### Starting a Chat
-1. Log in to your account
-2. Use the search bar to find other users
-3. Click on a user to start a new chat
-4. Type your message and press Enter or click Send
-
-### Secret Chats
-Secret chats feature:
-- Self-destructing messages
-- Screenshot protection
-- No message forwarding
-- Enhanced privacy
-
-To start a secret chat:
-1. Create a new chat
-2. Enable "Secret Chat" mode
-3. Set self-destruct timer (optional)
+PUFF-PUFF-PASS/
+├── ios/                          # iOS Native App
+│   ├── SecureChat/
+│   │   ├── App/                  # App entry point
+│   │   ├── Models/               # Data models
+│   │   ├── Views/                # SwiftUI views
+│   │   ├── ViewModels/           # Business logic
+│   │   ├── Services/             # API, WebSocket, Crypto
+│   │   └── Utils/                # Utilities
+│   ├── Info.plist
+│   └── README.md                 # iOS-specific docs
+│
+├── app/                          # Web App (Remix)
+│   ├── lib/                      # Server utilities
+│   │   ├── auth.server.ts        # Authentication
+│   │   ├── crypto.ts             # E2E encryption
+│   │   ├── db.server.ts          # Database
+│   │   └── websocket.server.ts   # WebSocket
+│   ├── routes/                   # API & Pages
+│   │   ├── api.*.ts              # REST API endpoints
+│   │   ├── auth.*.tsx            # Auth pages
+│   │   └── chat.tsx              # Chat UI
+│   └── styles/                   # CSS
+│
+├── prisma/
+│   └── schema.prisma             # Database schema
+│
+├── websocket-server.js           # WebSocket server
+├── package.json
+└── README.md                     # This file
+```
 
 ## 🔐 Security Architecture
 
 ### Encryption Flow
 
-1. **Key Generation**: 
-   - Each user gets a public/private key pair on signup
-   - Private key is stored locally (never sent to server)
-   - Public key is stored on server
+1. **Key Generation**
+   - User signs up
+   - System generates public/private key pair
+   - Private key stored locally (never leaves device)
+   - Public key shared with server
 
-2. **Message Encryption**:
-   - Sender encrypts message with recipient's public key
-   - Encrypted message is sent to server
-   - Server stores encrypted message (cannot decrypt)
-   - Recipient decrypts with their private key
+2. **Message Encryption**
+   ```
+   Sender Device:
+   1. Get recipient's public key
+   2. Perform ECDH key agreement
+   3. Derive symmetric key (HKDF)
+   4. Encrypt with AES-GCM
+   5. Send encrypted message
+   
+   Server:
+   - Stores encrypted message (cannot decrypt)
+   - Forwards to recipient
+   
+   Recipient Device:
+   1. Receive encrypted message
+   2. Perform ECDH with sender's public key
+   3. Derive same symmetric key
+   4. Decrypt with AES-GCM
+   5. Display plaintext
+   ```
 
-3. **Key Exchange**:
-   - Uses Elliptic Curve Diffie-Hellman (ECDH)
-   - Perfect Forward Secrecy
-   - Session keys for each conversation
+3. **Secret Chats**
+   - Additional layer of security
+   - Self-destruct timers
+   - Screenshot protection (iOS)
+   - No message forwarding
 
 ### Authentication Flow
 
-1. **Signup**:
-   - Password is hashed with bcrypt (12 rounds)
-   - JWT token generated with user claims
-   - Session stored in database
+1. **Signup**
+   - Password hashed with bcrypt (12 rounds)
+   - JWT token generated
+   - Keys generated
+   - Session created
 
-2. **Login**:
-   - Password verified against hash
-   - JWT token issued
-   - User marked as online
+2. **Login**
+   - Password verified
+   - JWT issued
+   - WebSocket connection established
 
-3. **Authorization**:
-   - JWT verified on each request
-   - User session validated
-   - Auto logout on token expiry
+3. **Session Management**
+   - Tokens stored securely (Keychain/encrypted storage)
+   - Auto-refresh on expiry
+   - Multi-device support
 
-## 📱 API Endpoints
+## 📱 Platform-Specific Features
+
+| Feature | iOS | Web |
+|---------|-----|-----|
+| E2E Encryption | ✅ CryptoKit | ✅ libsodium |
+| Authentication | ✅ | ✅ |
+| Real-time Chat | ✅ | ✅ |
+| Secret Chats | ✅ | ✅ |
+| Typing Indicators | ✅ | ✅ |
+| User Search | ✅ | ✅ |
+| Push Notifications | 🔄 Coming | 🔄 Coming |
+| Voice Calls | 🔄 Coming | ⏳ Planned |
+| Video Calls | 🔄 Coming | ⏳ Planned |
+| Group Chats | ⏳ Planned | ⏳ Planned |
+| File Sharing | ⏳ Planned | ⏳ Planned |
+| Biometric Auth | ⏳ Planned | N/A |
+| Mac App | 🔄 Catalyst | N/A |
+| iPad Optimization | ⏳ Planned | N/A |
+
+## 🚀 API Endpoints
 
 ### Authentication
-- `POST /api/auth/signup` - Create new account
-- `POST /api/auth/login` - Login to account
-- `POST /api/auth/logout` - Logout from account
+```
+POST /api/auth/signup      - Create account
+POST /api/auth/login       - Login
+POST /api/auth/logout      - Logout
+```
 
 ### Chats
-- `GET /api/chats` - Get user's chats
-- `POST /api/chats` - Create new chat
-- `GET /api/chats/:chatId/messages` - Get chat messages
+```
+GET  /api/chats                    - Get user's chats
+POST /api/chats                    - Create chat
+GET  /api/chats/:id/messages       - Get messages
+```
 
 ### Users
-- `GET /api/users/search?q=query` - Search for users
+```
+GET  /api/users/search?q=query     - Search users
+```
 
 ### WebSocket Events
 
-#### Client → Server
-- `message:send` - Send a message
-- `typing:start` - Start typing indicator
-- `typing:stop` - Stop typing indicator
-- `message:read` - Mark message as read
-- `call:offer` - Initiate call
-- `call:answer` - Answer call
-- `call:ice-candidate` - WebRTC ICE candidate
-- `call:reject` - Reject call
-- `call:end` - End call
+**Client → Server**
+- `message:send` - Send message
+- `typing:start` / `typing:stop` - Typing indicator
+- `message:read` - Mark as read
+- `call:*` - Call signaling
 
-#### Server → Client
-- `message:new` - New message received
-- `typing:update` - Typing indicator update
-- `user:online` - User came online
-- `user:offline` - User went offline
-- `call:incoming` - Incoming call
-- `call:answered` - Call answered
-- `call:rejected` - Call rejected
-- `call:ended` - Call ended
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-## 📄 License
-
-This project is licensed under the MIT License.
-
-## ⚠️ Security Notice
-
-This is a demonstration project. For production use:
-1. Use environment-specific secrets
-2. Implement rate limiting
-3. Add CAPTCHA on signup/login
-4. Use HTTPS only
-5. Implement 2FA
-6. Regular security audits
-7. Proper key management system
-8. Database encryption at rest
-9. Regular backups
-10. DDoS protection
+**Server → Client**
+- `message:new` - New message
+- `typing:update` - Typing status
+- `user:online` / `user:offline` - Presence
+- `call:*` - Call events
 
 ## 🔮 Roadmap
 
-- [ ] Group chats with shared key encryption
-- [ ] Voice & video calls via WebRTC
-- [ ] File sharing with encryption
-- [ ] Message forwarding
-- [ ] Message reactions
+### Phase 1 (Current)
+- [x] iOS native app
+- [x] E2E encryption
+- [x] Real-time messaging
+- [x] Secret chats
+- [x] User search
+
+### Phase 2
+- [ ] Group chats
+- [ ] Voice & video calls
 - [ ] Push notifications
-- [ ] Desktop app (Electron)
-- [ ] Mobile apps (React Native)
-- [ ] Two-factor authentication (2FA)
-- [ ] Disappearing messages timer
+- [ ] File sharing
+- [ ] Message reactions
+
+### Phase 3
+- [ ] iPad optimization
+- [ ] Mac Catalyst app
+- [ ] Android app
+- [ ] Desktop apps (Electron)
+- [ ] Message forwarding
+
+### Phase 4
+- [ ] Channels/Broadcasts
+- [ ] Bots API
+- [ ] Stickers & GIFs
 - [ ] Voice messages
-- [ ] Stickers and GIFs
-- [ ] Channel/Broadcast mode
-- [ ] Admin features for groups
+- [ ] Stories
+
+## ⚠️ Production Checklist
+
+Before deploying to production:
+
+### iOS
+- [ ] Update bundle identifier
+- [ ] Configure signing certificates
+- [ ] Enable required capabilities
+- [ ] Implement certificate pinning
+- [ ] Add biometric authentication
+- [ ] Implement proper error handling
+- [ ] Add crash reporting
+- [ ] Enable push notifications
+- [ ] App Store assets and metadata
+
+### Backend
+- [ ] Use strong secrets (JWT_SECRET, SESSION_SECRET)
+- [ ] Enable HTTPS only
+- [ ] Implement rate limiting
+- [ ] Add CAPTCHA
+- [ ] Database encryption at rest
+- [ ] Regular backups
+- [ ] DDoS protection
+- [ ] Security audits
+- [ ] Monitoring and alerts
+- [ ] CDN for static assets
+
+## 🐛 Debugging
+
+### iOS
+```bash
+# View console logs
+# In Xcode: View > Debug Area > Activate Console
+
+# Network debugging
+# In Xcode: Debug > Attach to Process
+```
+
+### Backend
+```bash
+# Check WebSocket connections
+# View console output when messages are sent
+
+# Database inspection
+npm run db:studio
+```
+
+## 📚 Documentation
+
+- [iOS App README](ios/README.md) - iOS-specific documentation
+- [API Documentation](docs/API.md) - REST API reference (coming soon)
+- [WebSocket Protocol](docs/WEBSOCKET.md) - Real-time events (coming soon)
+- [Security White Paper](docs/SECURITY.md) - Encryption details (coming soon)
+
+## 🤝 Contributing
+
+Contributions are welcome! Please:
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Write/update tests
+5. Submit a pull request
+
+## 📄 License
+
+MIT License - See [LICENSE](LICENSE) file
 
 ## 💡 Inspiration
 
 This project is inspired by:
-- **Telegram**: User interface and secret chats
-- **Signal**: Privacy-first approach and E2E encryption
-- **WhatsApp**: Real-time messaging experience
+- **Telegram**: UI/UX and secret chats
+- **Signal**: Privacy-first approach
+- **WhatsApp**: Ease of use
+- **Apple iMessage**: Native integration
 
 ## 🙏 Acknowledgments
 
-- [libsodium](https://libsodium.gitbook.io/) - Encryption library
-- [Socket.io](https://socket.io/) - Real-time communication
-- [Prisma](https://www.prisma.io/) - Database ORM
-- [Remix](https://remix.run/) - Full-stack framework
-- [Tailwind CSS](https://tailwindcss.com/) - Styling
+- Apple's CryptoKit framework
+- libsodium encryption library
+- Socket.io for real-time communication
+- Prisma for database management
+- SwiftUI for modern iOS UI
+- Remix for full-stack framework
+- The open-source community
+
+---
+
+**Built with ❤️ and 🔐**
+
+For questions or support, please open an issue on GitHub.
