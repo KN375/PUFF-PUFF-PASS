@@ -1,0 +1,203 @@
+// Secure Chat App Database Schema
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User model - Core user information
+model User {
+  id        String   @id @default(uuid())
+  username  String   @unique
+  email     String   @unique
+  password  String   // bcrypt hashed password
+
+  // Public/Private key pair for E2E encryption
+  publicKey String   @db.Text
+
+  // Profile information
+  displayName String?
+  avatar      String?
+  bio         String?
+
+  // Security
+  twoFactorEnabled Boolean @default(false)
+  twoFactorSecret  String?
+
+  // Status
+  isOnline    Boolean   @default(false)
+  lastSeen    DateTime  @default(now())
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Relations
+  sentMessages     Message[]        @relation("SentMessages")
+  devices          Device[]
+  chatMembers      ChatMember[]
+  calls            Call[]           @relation("CallParticipants")
+  initiatedCalls   Call[]           @relation("CallInitiator")
+  blockedUsers     BlockedUser[]    @relation("Blocker")
+  blockedByUsers   BlockedUser[]    @relation("Blocked")
+
+  @@index([email])
+  @@index([username])
+}
+
+// Device model - Track user devices for multi-device support
+model Device {
+  id            String   @id @default(uuid())
+  userId        String
+  deviceName    String
+  deviceType    String   // "mobile", "desktop", "web"
+  publicKey     String   @db.Text // Device-specific public key
+  lastActive    DateTime @default(now())
+  isVerified    Boolean  @default(false)
+
+  createdAt     DateTime @default(now())
+
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// Chat model - Both individual and group chats
+model Chat {
+  id          String   @id @default(uuid())
+  type        String   // "individual", "group", "secret"
+  name        String?  // For group chats
+  avatar      String?
+
+  // Secret chat settings
+  isSecret          Boolean  @default(false)
+  selfDestructTimer Int?     // In seconds, for secret chats
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  members     ChatMember[]
+  messages    Message[]
+
+  @@index([type])
+}
+
+// ChatMember model - Join table for users and chats
+model ChatMember {
+  id            String   @id @default(uuid())
+  chatId        String
+  userId        String
+  role          String   @default("member") // "admin", "member"
+
+  // Notification settings
+  isMuted       Boolean  @default(false)
+  isPinned      Boolean  @default(false)
+
+  joinedAt      DateTime @default(now())
+  lastReadAt    DateTime @default(now())
+
+  chat          Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([chatId, userId])
+  @@index([userId])
+  @@index([chatId])
+}
+
+// Message model - Encrypted messages
+model Message {
+  id              String   @id @default(uuid())
+  chatId          String
+  senderId        String
+
+  // Encrypted content - stored as encrypted blob
+  encryptedContent String  @db.Text
+
+  // Message metadata
+  type            String   // "text", "image", "video", "audio", "file", "call"
+  replyToId       String?
+
+  // Secret chat features
+  isSecret        Boolean  @default(false)
+  selfDestructAt  DateTime?
+  hasBeenRead     Boolean  @default(false)
+
+  // File metadata (if applicable)
+  fileUrl         String?
+  fileName        String?
+  fileSize        Int?
+  fileMimeType    String?
+
+  // Status
+  isEdited        Boolean  @default(false)
+  isDeleted       Boolean  @default(false)
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  chat            Chat     @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  sender          User     @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  replyTo         Message? @relation("MessageReplies", fields: [replyToId], references: [id])
+  replies         Message[] @relation("MessageReplies")
+
+  @@index([chatId])
+  @@index([senderId])
+  @@index([createdAt])
+}
+
+// Call model - Voice and video calls
+model Call {
+  id              String   @id @default(uuid())
+  type            String   // "voice", "video"
+  status          String   // "ringing", "ongoing", "ended", "missed", "rejected"
+
+  initiatorId     String
+
+  // Encryption
+  encryptionKey   String?  @db.Text
+
+  startedAt       DateTime @default(now())
+  endedAt         DateTime?
+  duration        Int?     // In seconds
+
+  initiator       User     @relation("CallInitiator", fields: [initiatorId], references: [id])
+  participants    User[]   @relation("CallParticipants")
+
+  @@index([initiatorId])
+  @@index([status])
+}
+
+// BlockedUser model - User blocking functionality
+model BlockedUser {
+  id          String   @id @default(uuid())
+  blockerId   String
+  blockedId   String
+
+  createdAt   DateTime @default(now())
+
+  blocker     User     @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked     User     @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockerId])
+  @@index([blockedId])
+}
+
+// Session model - Track active sessions
+model Session {
+  id          String   @id @default(uuid())
+  userId      String
+  token       String   @unique
+  deviceId    String?
+  ipAddress   String?
+  userAgent   String?
+
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([token])
+}
